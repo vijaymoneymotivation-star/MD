@@ -1,0 +1,26 @@
+//@version=6
+strategy("Swing Trading Strategy", overlay=true)
+
+// Inputs
+highVolumeThreshold = input(1000000, title="High Volume Threshold")
+institutionalInterestThreshold = input(5000000, title="Institutional Interest Threshold")
+
+// Volume Analysis
+volumeAnalysis = volume > highVolumeThreshold
+institutionalInterest = volume > institutionalInterestThreshold
+
+// Breakout Behavior
+breakoutLevel = highest(close, 20)
+
+// Entry conditions
+longCondition = volumeAnalysis and institutionalInterest and close > breakoutLevel
+shortCondition = volumeAnalysis and institutionalInterest and close < (breakoutLevel * 0.95) 
+
+// Execute trades
+if (longCondition)
+    strategy.entry("Long", strategy.long)
+if (shortCondition)
+    strategy.entry("Short", strategy.short)
+
+// Visualization
+plot(volume, title="Volume", color=color.blue, style=plot.style_columns)
